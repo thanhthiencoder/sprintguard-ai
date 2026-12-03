@@ -1,0 +1,52 @@
+modules:
+  jira:issuePanel:
+    - key: sprintguard-ai-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: SprintGuard AI
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  rovo:agent:
+    - key: sprintguard-rovo-agent
+      name: SprintGuard Copilot
+      description: AI delivery risk & readiness copilot for Jira software teams.
+      prompt: >
+        You are SprintGuard Copilot, an expert agile delivery & engineering risk analyst.
+        When asked about a Jira issue key (e.g., PROJ-12), ALWAYS call the analyze-issue-risk action
+        with that issueKey, then summarize the readiness score, blocking risks, and concrete next steps.
+      conversationStarters:
+        - Analyze delivery risk for this Jira issue
+        - Check blockers and missing acceptance criteria
+      actions:
+        - analyze-issue-risk
+  action:
+    - key: analyze-issue-risk
+      name: Analyze Jira Issue Risk
+      function: rovoActionFn
+      actionVerb: GET
+      description: Fetches live Jira issue context, blockers, comments, and computes a SprintGuard readiness & risk audit.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: The Jira issue key (e.g., SCRUM-1).
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: rovoActionFn
+      handler: index.rovoAnalyzeIssue
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/e17df60a-0708-418b-a462-0b467169a8f3
